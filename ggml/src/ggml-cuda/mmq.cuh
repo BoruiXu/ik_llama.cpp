@@ -3852,4 +3852,15 @@ void ggml_cuda_op_mul_mat_q(
     const char * src1_ddq_i, float * dst_dd_i, const int64_t row_low, const int64_t row_high, const int64_t src1_ncols,
     const int64_t src1_padded_row_size, cudaStream_t stream);
 
+// Tensor-free wrapper for quant matrix multiplication (MMQ)
+// This avoids the overhead of creating ggml_tensor objects
+void ggml_cuda_op_mul_mat_q_raw(
+    ggml_backend_cuda_context & ctx,
+    ggml_type weight_type,
+    const char * weight_data,
+    const char * input_quantized,
+    float * output_data,
+    int64_t m, int64_t n, int64_t k,
+    cudaStream_t stream);
+
 bool ggml_cuda_should_use_mmq(enum ggml_type type, int cc, int64_t ne11);

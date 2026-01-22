@@ -692,3 +692,27 @@ bool ggml_cuda_mmvq_type_supported(ggml_type src0_type) {
             return false;
     }
 }
+
+void ggml_cuda_op_mul_mat_vec_q_raw(
+    ggml_backend_cuda_context & ctx,
+    ggml_type weight_type,
+    const char * weight_data,
+    const char * input_quantized,
+    float * output_data,
+    int64_t m, int64_t n, int64_t k,
+    cudaStream_t stream) {
+
+    // For 2D case: ne00=k, ne0=m, ne2=1
+    // row_low=0, row_high=m, src1_ncols=n, src1_padded_row_size=k
+    ggml_cuda_op_mul_mat_vec_q_impl(ctx, weight_type,
+        k,     // ne00 (inner dimension)
+        m,     // ne0 (output rows)
+        1,     // ne2 (batch dimension, 1 for 2D)
+        0, 0, 0, 0,  // nb02, nb12, nb2, ids_nb0 (not used for 2D)
+        weight_data,      // src0_dd_i (weight data)
+        input_quantized,  // src1_ddq_i (quantized input)
+        output_data,      // dst_dd_i (output)
+        nullptr,          // ids_data (not used)
+        0, m, n,          // row_low, row_high, src1_ncols
+        k, stream);       // src1_padded_row_size, stream
+}
